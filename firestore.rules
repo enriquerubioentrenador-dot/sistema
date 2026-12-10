@@ -1,0 +1,35 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Solo tú (el entrenador). Cambia el correo por el tuyo.
+    function esEntrenador() {
+      return request.auth != null
+        && request.auth.token.email == 'enriquerubio.entrenador@gmail.com';
+    }
+
+    // Tus clientes y sus pesos: solo tú.
+    match /clients/{id} { allow read, write: if esEntrenador(); }
+    match /entries/{id} { allow read, write: if esEntrenador(); }
+
+    // El plan que ve cada cliente. Se abre solo si se conoce el código secreto
+    // del enlace. Nadie puede listar los planes.
+    match /plans/{token} {
+      allow get: if true;
+      allow list: if false;
+      allow write: if esEntrenador();
+    }
+
+    // Entrenamientos terminados: el cliente solo puede crear, y solo con un
+    // código de enlace que exista. Tú los lees y los borras.
+    match /logs/{logId} {
+      allow create: if request.resource.data.keys().hasOnly(['token','sid','sname','week','en','n','at'])
+        && request.resource.data.token is string
+        && request.resource.data.token.size() >= 16
+        && exists(/databases/$(database)/documents/plans/$(request.resource.data.token))
+        && request.resource.data.en is map
+        && request.resource.data.en.size() <= 60;
+      allow read, update, delete: if esEntrenador();
+    }
+  }
+}
