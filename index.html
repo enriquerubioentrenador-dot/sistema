@@ -14,20 +14,20 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
 :root{
-  /* Dirección: lienzo gris Apple, tarjetas blancas, barra translúcida, tipografía SF con Inter de respaldo. El naranja de marca solo marca prioritarios y selección. */
+  /* Dirección: lienzo gris Apple, tarjetas blancas, barra translúcida, tipografía SF con Inter de respaldo. El azul del sistema solo marca prioritarios y selección. */
   --bg:#f5f5f7;--surface:#ffffff;--ink:#1d1d1f;--ink2:#6e6e73;--ink3:#86868b;--line:#d2d2d7;--line2:#ececf0;
-  --acc:#ff5a00;--acc-soft:#fff0e8;--link:#0066cc;--ok:#1d8a3e;--ok-soft:#e8f6ec;--warn:#b25e00;--warn-soft:#fff4e0;
+  --acc:#0071e3;--acc-soft:#e8f2ff;--link:#0071e3;--ok:#248a3d;--ok-soft:#e8f6ec;--warn:#c93400;--warn-soft:#fff4e0;
   --fill:rgba(0,0,0,.05);--nav:rgba(251,251,253,.82);--shadow:0 1px 2px rgba(0,0,0,.04),0 10px 30px rgba(0,0,0,.06);
   --font:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Inter","Helvetica Neue",Arial,sans-serif;
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --bg:#000;--surface:#1c1c1e;--ink:#f5f5f7;--ink2:#a1a1a6;--ink3:#86868b;--line:#3a3a3c;--line2:#2c2c2e;
-  --acc:#ff6a1f;--acc-soft:#2b1a10;--link:#2997ff;--ok:#30d158;--ok-soft:#10261a;--warn:#ffb340;--warn-soft:#2a2008;
+  --acc:#2997ff;--acc-soft:#0e2236;--link:#2997ff;--ok:#30d158;--ok-soft:#10261a;--warn:#ffb340;--warn-soft:#2a2008;
   --fill:rgba(255,255,255,.08);--nav:rgba(22,22,23,.82);--shadow:none;color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#000;--surface:#1c1c1e;--ink:#f5f5f7;--ink2:#a1a1a6;--ink3:#86868b;--line:#3a3a3c;--line2:#2c2c2e;
-  --acc:#ff6a1f;--acc-soft:#2b1a10;--link:#2997ff;--ok:#30d158;--ok-soft:#10261a;--warn:#ffb340;--warn-soft:#2a2008;
+  --acc:#2997ff;--acc-soft:#0e2236;--link:#2997ff;--ok:#30d158;--ok-soft:#10261a;--warn:#ffb340;--warn-soft:#2a2008;
   --fill:rgba(255,255,255,.08);--nav:rgba(22,22,23,.82);--shadow:none;color-scheme:dark}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 *{box-sizing:border-box}
@@ -53,7 +53,7 @@ h1,h2,h3{margin:0;font-weight:600;letter-spacing:-.022em;text-wrap:balance}
 .sync i{width:7px;height:7px;border-radius:50%;background:var(--ink3);display:inline-block}
 .sync[data-s="ok"] i{background:var(--ok)}
 .sync[data-s="saving"] i{background:var(--warn)}
-.sync[data-s="err"] i{background:#d92d20}
+.sync[data-s="err"] i{background:#ff3b30}
 
 main{max-width:1280px;margin:0 auto;padding:28px 20px 80px}
 .hero{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:22px}
@@ -74,7 +74,7 @@ main{max-width:1280px;margin:0 auto;padding:28px 20px 80px}
 .btn.pri{background:var(--link);color:#fff}
 .btn.acc{background:var(--acc);color:#fff}
 .btn.sm{padding:5px 12px;font-size:13px}
-.btn.danger{color:#d92d20}
+.btn.danger{color:#ff3b30}
 .btn.link{background:none;color:var(--link);padding:4px 6px}
 input[type=text],input[type=number],select,textarea{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 11px;font-size:14.5px;min-width:0;width:100%}
 input[type=number]{font-variant-numeric:tabular-nums}
@@ -210,8 +210,8 @@ svg.ch rect.b.cur{fill:var(--acc)}
 @media (max-width:720px){.hero h1{font-size:32px}.welcome h1{font-size:34px}.navin{padding:8px 12px}main{padding:20px 12px 60px}.brand span{display:none}}
 
 .star{border:0;background:none;color:#c7c7cc;font-size:15px;line-height:1;padding:0 6px 0 0;cursor:pointer;vertical-align:middle}.star.on{color:var(--acc)}
-.xm{border:0;background:none;color:var(--ink3);font-size:16px;line-height:1;padding:0 4px;cursor:pointer;vertical-align:middle;margin-left:4px}.xm:hover{color:#d92d20}
-.chip.over{background:#fdecea;color:#d92d20;font-weight:500}
+.xm{border:0;background:none;color:var(--ink3);font-size:16px;line-height:1;padding:0 4px;cursor:pointer;vertical-align:middle;margin-left:4px}.xm:hover{color:#ff3b30}
+.chip.over{background:#ffebe9;color:#ff3b30;font-weight:500}
 .gok{color:var(--ok);font-weight:600}.gwarn{color:var(--warn);font-weight:600}
 .dchip{display:inline-flex;gap:2px;align-items:center;background:var(--acc-soft);color:var(--acc);border-radius:980px;padding:3px 4px 3px 11px;font-size:13px;font-weight:500}
 .dchip button{border:0;background:none;cursor:pointer;color:inherit;font-size:16px;line-height:1;padding:0 4px}
@@ -904,12 +904,14 @@ function clientApp(D,API){
     const s=D.ses[si],d=D.est[w-1]==='D';
     const wk=D.est.map((e,i)=>`<button class="${i+1===w?'on':''} ${e==='D'?'d':''}" data-w="${i+1}">${i+1}<small>${e==='D'?'Desc.':'Sem.'}</small></button>`).join('');
     const tabs=D.ses.map((x,i)=>`<button class="${i===si?'on':''}" data-s="${i}">${esc(x.nombre)}</button>`).join('');
+    let idx=0;
     const cards=(s?s.ej:[]).map(e=>{
       const k=w+'_'+s.id+'_'+e.id,pk=(w-1)+'_'+s.id+'_'+e.id,rg=e.reps,prev=[];
       for(let i=1;i<=e.n;i++){const p=val(pk,'p'+i),q=val(pk,'r'+i);if(p!==''&&q!=='')prev.push(p+' kg x '+q)}
       let rows='<div class="sets"><b>Serie</b><b>Peso (kg)</b><b>Reps</b>';
-      let all=e.n>0;for(let i=1;i<=e.n;i++){const q=val(k,'r'+i);if(!(q!==''&&+q>=rg.sube))all=false;rows+=`<span>${i}</span><input inputmode="decimal" data-k="${k}" data-c="p${i}" value="${esc(val(k,'p'+i))}" aria-label="Peso serie ${i}"><input inputmode="numeric" data-k="${k}" data-c="r${i}" value="${esc(val(k,'r'+i))}" aria-label="Repeticiones serie ${i}">`}
-      return `<div class="card"><div class="top"><h3>${esc(e.nombre)}</h3>${all?'<i>Sube peso</i>':''}</div><p>${e.n} series · ${rg.min}-${rg.max} reps · RIR ${esc(rg.rir)} · sube de peso al llegar a ${rg.sube} reps</p>${rows}</div>${prev.length?`<p class="prev">Semana anterior: ${esc(prev.join(' · '))}</p>`:''}`;
+      for(let i=1;i<=e.n;i++){rows+=`<span>${i}</span><input inputmode="decimal" data-k="${k}" data-c="p${i}" value="${esc(val(k,'p'+i))}" aria-label="Peso serie ${i}"><input inputmode="numeric" data-k="${k}" data-c="r${i}" value="${esc(val(k,'r'+i))}" aria-label="Repeticiones serie ${i}">`}
+      idx++;
+      return `<div class="card"><div class="top"><span class="num">${idx<10?'0'+idx:idx}</span><h3>${esc(e.nombre)}</h3></div><div class="info"><div><small>RIR</small><b>${esc(rg.rir)}</b></div><div><small>REPS</small><b>${rg.min}-${rg.max}</b></div></div>${rows}</div>${prev.length?`<p class="prev">Semana anterior: ${esc(prev.join(' · '))}</p>`:''}</div>`;
     }).join('')||'<div class="card"><p>No hay ejercicios en esta sesión.</p></div>';
     $('#app').innerHTML=`<div class="wrap"><p class="hi">Hola, ${esc(String(D.n).split(' ')[0])}</p><h1>Semana ${w}${d?' · descarga':''}</h1><p class="sub">${esc(D.mz)}${D.obj?' · '+esc(D.obj):''}</p><div class="weeks">${wk}</div><div class="tabs">${tabs}</div>${cards}${API?`<button class="send" id="fin">${DONE[w+'_'+(s?s.id:'')]?'Enviado ✓ · Enviar de nuevo':'Terminar entrenamiento'}</button>`:'<button class="send" id="send">Enviar a mi entrenador</button>'}<p class="note">${esc(msg)||(API?'Tus datos se guardan en este dispositivo. Al terminar, tu entrenador los ve al momento.':'Tus datos se guardan en este dispositivo. Al enviar, tu entrenador los recibe por mensaje.')}</p></div>`;
   }
@@ -924,7 +926,7 @@ function clientApp(D,API){
   });
   draw();
 }
-const CLIENT_CSS=':root{color-scheme:light dark;--bg:#f5f5f7;--card:#fff;--ink:#1d1d1f;--ink2:#6e6e73;--fill:rgba(0,0,0,.06);--a:#0071e3;--ok:#1d8a3e;--oks:#e8f6ec}@media(prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--ink:#f5f5f7;--ink2:#a1a1a6;--fill:rgba(255,255,255,.1);--a:#2997ff;--ok:#30d158;--oks:#10261a}}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}.wrap{max-width:480px;margin:0 auto;padding:22px 16px 48px}.hi{margin:0;color:var(--ink2)}h1{font-size:34px;letter-spacing:-.03em;margin:2px 0 4px}.sub{margin:0 0 16px;color:var(--ink2);font-size:14px}.weeks{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}.weeks button{flex:0 0 auto;width:46px;height:46px;border:0;border-radius:13px;background:var(--card);color:var(--ink);font-size:15px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}.weeks button small{font-size:9.5px;font-weight:400;color:var(--ink2)}.weeks button.d{background:var(--fill)}.weeks button.on{background:var(--a);color:#fff}.weeks button.on small{color:#fff;opacity:.8}.tabs{display:flex;gap:2px;background:var(--fill);border-radius:11px;padding:3px;margin:12px 0;overflow-x:auto}.tabs button{flex:1 0 auto;border:0;background:none;color:var(--ink2);padding:8px 12px;border-radius:9px;font-size:14px;white-space:nowrap}.tabs button.on{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.15)}.card{background:var(--card);border-radius:20px;padding:16px;margin-top:12px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.05)}.top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.card h3{margin:0;font-size:17px;letter-spacing:-.02em}.card p{margin:4px 0 12px;color:var(--ink2);font-size:13px}.top i{font-style:normal;background:var(--oks);color:var(--ok);font-size:12px;font-weight:600;padding:3px 10px;border-radius:99px;white-space:nowrap}.sets{display:grid;grid-template-columns:44px 1fr 1fr;gap:6px;align-items:center}.sets b{font-size:11.5px;font-weight:500;color:var(--ink2);text-align:center}.sets span{text-align:center;color:var(--ink2);font-size:14px}.sets input{width:100%;height:42px;border:0;border-radius:11px;background:var(--fill);color:var(--ink);text-align:center;font-size:17px;font-variant-numeric:tabular-nums}.sets input:focus{outline:2px solid var(--a);background:var(--card)}.prev{margin:6px 6px 0;color:var(--ink2);font-size:12.5px}.send{width:100%;margin-top:22px;border:0;border-radius:14px;background:var(--a);color:#fff;font-size:17px;font-weight:600;padding:15px}.note{text-align:center;color:var(--ink2);font-size:12.5px;margin-top:10px}';
+const CLIENT_CSS=':root{color-scheme:light dark;--bg:#f5f5f7;--card:#fff;--ink:#1d1d1f;--ink2:#6e6e73;--fill:rgba(0,0,0,.06);--a:#1d1d1f;--at:#fff;--f:#0071e3;--line:rgba(0,0,0,.08);--ok:#248a3d;--oks:#e8f6ec}@media(prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--ink:#f5f5f7;--ink2:#a1a1a6;--fill:rgba(255,255,255,.1);--a:#f5f5f7;--at:#000;--f:#2997ff;--line:rgba(255,255,255,.12);--ok:#30d158;--oks:#10261a}}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}.wrap{max-width:520px;margin:0 auto;padding:24px 16px 56px}.hi{margin:0;color:var(--ink2);font-size:18px}h1{font-size:42px;letter-spacing:-.03em;margin:2px 0 6px;line-height:1.05}.sub{margin:0 0 18px;color:var(--ink2);font-size:17px}.weeks{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px}.weeks button{flex:0 0 auto;width:58px;height:58px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);font-size:20px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}.weeks button small{font-size:12px;font-weight:500;color:var(--ink2)}.weeks button.d{background:var(--fill)}.weeks button.on{background:var(--a);color:var(--at)}.weeks button.on small{color:var(--at);opacity:.7}.tabs{display:flex;gap:3px;background:var(--fill);border-radius:14px;padding:4px;margin:14px 0 6px;overflow-x:auto}.tabs button{flex:1 0 auto;border:0;background:none;color:var(--ink2);padding:12px 16px;border-radius:11px;font-size:17px;white-space:nowrap}.tabs button.on{background:var(--card);color:var(--ink);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.15)}.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px 18px 20px;margin-top:28px;box-shadow:0 1px 2px rgba(0,0,0,.03),0 12px 32px rgba(0,0,0,.05)}.top{display:flex;gap:12px;align-items:baseline}.num{font-size:14px;font-weight:600;color:var(--ink2);letter-spacing:.06em;font-variant-numeric:tabular-nums}.card h3{margin:0;font-size:24px;line-height:1.15;letter-spacing:-.02em}.info{display:flex;margin:16px 0 20px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.info div{flex:1;padding:8px 0;text-align:center}.info div+div{border-left:1px solid var(--line)}.info small{display:block;font-size:12px;letter-spacing:.14em;color:var(--ink2);font-weight:500}.info b{font-size:24px;font-weight:600;letter-spacing:-.02em;color:var(--ink);line-height:1.2}.sets{display:grid;grid-template-columns:50px 1fr 1fr;gap:12px 10px;align-items:center}.sets b{font-size:12px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--ink2);text-align:center}.sets span{width:38px;height:38px;border-radius:50%;background:var(--fill);color:var(--ink);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:600;justify-self:center}.sets input{width:100%;height:72px;border:0;border-radius:18px;background:var(--fill);color:var(--ink);text-align:center;font-size:34px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums;-webkit-appearance:none}.sets input:focus{outline:2px solid var(--f);background:var(--card)}.prev{margin:10px 8px 0;color:var(--ink2);font-size:16px}.send{width:100%;margin-top:30px;border:0;border-radius:16px;background:var(--a);color:var(--at);font-size:19px;font-weight:600;letter-spacing:-.01em;padding:18px}.note{text-align:center;color:var(--ink2);font-size:16px;margin-top:14px}';
 function clientData(c,z){
   return{id:eid(z),mid:z.id,n:c.nombre,mz:z.nombre,obj:z.objetivo||'',W:z.semanas,est:z.estructura,cur:z.semanaActual,
     ses:z.sesiones.map(s=>({id:s.id,nombre:s.nombre,ej:s.ej.map(e=>({id:e.id,nombre:e.nombre,n:Math.min(e.n,10),reps:e.reps}))})),en:clone(S.entries[eid(z)]||{})};
@@ -980,8 +982,8 @@ function appHTML(c){
     let sets='<div class="sets"><span class="hd">Serie</span><span class="hd">Peso (kg)</span><span class="hd">Reps</span>';
     for(let k=1;k<=n;k++)sets+=`<span class="mono" style="color:var(--ink3)">${k}</span><input type="text" inputmode="decimal" data-en="${row.key}" data-col="p${k}" value="${esc(e['p'+k]||'')}" aria-label="Peso serie ${k}"><input type="text" inputmode="numeric" data-en="${row.key}" data-col="r${k}" value="${esc(e['r'+k]||'')}" aria-label="Repeticiones serie ${k}">`;
     sets+='</div>';
-    return `<div class="xc"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h3>${esc(row.ex.nombre)}</h3>${go?'<span class="updot">Sube peso</span>':''}</div>
-      <div class="hint" style="margin-top:4px">${row.n} series · ${rg.min}-${rg.max} reps · RIR ${esc(rg.rir)} · sube peso a ${rg.sube} reps</div>${sets}${pv}</div>`}).join('');
+    return `<div class="xc"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h3>${esc(row.ex.nombre)}</h3></div>
+      <div class="hint" style="margin-top:4px">${rg.min}-${rg.max} reps · RIR ${esc(rg.rir)}</div>${sets}${pv}</div>`}).join('');
   return sendCard(c)+`<p class="hint" style="margin-bottom:14px;text-align:center">Así ve el cliente su plan. Lo que escribe aquí se guarda directamente en la hoja de cálculo.</p>
   <div class="phone"><div class="hint">Hola, ${esc((cur()||{}).nombre)}</div><h2>Semana ${w}${c.estructura[w-1]==='D'?' · descarga':''}</h2>
    <div class="sec" style="overflow-x:auto"><div class="wk" style="flex-wrap:nowrap">${wk}</div></div>
