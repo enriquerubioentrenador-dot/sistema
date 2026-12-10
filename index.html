@@ -292,6 +292,7 @@ svg.ch rect.b.cur{fill:var(--acc)}
 .xs-card tr.xs-cur .xs-c input[type=text]{box-shadow:inset 0 0 0 1px var(--sa)}
 .xs-d{background:var(--fill);color:var(--ink3);font-size:11.5px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;height:32px}
 .xs-na{background:none;width:58px}
+table.t.pt td input{background:var(--fill)!important;border:0!important;width:100%;min-width:74px;height:34px;border:0;border-radius:9px;background:var(--fill);color:var(--ink);text-align:center;padding:0 8px;font-size:14px;font-variant-numeric:tabular-nums}table.t.pt td input[type=date]{min-width:140px}table.t.pt td input[type=text]{text-align:left}table.t.pt td input:focus{outline:2px solid var(--link);background:var(--surface)}.pt td{padding:5px 4px}
 input[type=password]{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 11px;font-size:14.5px;min-width:0;width:100%}
 </style>
 </head>
@@ -586,19 +587,48 @@ function panelHTML(){
     const z=act(c),n=(c.mesociclos||[]).length;
     const p=z?weekProgress(z,z.semanaActual):{done:0,tot:0},pct=p.tot?Math.round(p.done/p.tot*100):0,wp=z?Math.round(z.semanaActual/z.semanas*100):0;
     return `<button class="cc" data-act="tab" data-id="${c.id}"><div class="row" style="justify-content:space-between"><h3>${esc(c.nombre)}</h3>${c.ejemplo?'<span class="chip warn">Ejemplo</span>':''}</div>
-      <div class="goal">${z?'Mesociclo actual: '+esc(z.nombre):'Todavía sin mesociclos'}</div>
       <div class="chips">${z&&z.prios.length?z.prios.map(m=>`<span class="chip p">${esc(m)}</span>`).join(''):''}<span class="chip">${n} ${n===1?'mesociclo':'mesociclos'}</span></div>
       ${z?`<div><div class="row" style="justify-content:space-between;font-size:13px;color:var(--ink2);margin-bottom:6px"><span>Semana ${z.semanaActual} de ${z.semanas}</span><span>${z.estructura[z.semanaActual-1]==='D'?'Descarga':'Trabajo'}</span></div><div class="bar"><i style="width:${wp}%"></i></div></div>
       <div><div class="row" style="justify-content:space-between;font-size:13px;color:var(--ink2);margin-bottom:6px"><span>Series registradas esta semana</span><span class="mono">${p.done}/${p.tot}</span></div><div class="bar o"><i style="width:${pct}%"></i></div></div>`:''}</button>`}).join('');
   return `<div class="hero"><div><h1>Clientes</h1><p>${S.clients.length} ${S.clients.length===1?'cliente activo':'clientes activos'}</p></div></div><div class="grid g3">${cards}<button class="cc newcard" data-act="newclient">+ Nuevo cliente</button></div>${panelAct()}`;
 }
 function clientHTML(c){
-  const sub=S.view.sub==='mesociclos'?'mesociclos':'resumen',z=act(c),n=(c.mesociclos||[]).length;
-  const subs=[['resumen','Resumen'],['mesociclos','Mesociclos'+(n?' ('+n+')':'')]];
-  const body=sub==='resumen'?resumenHTML(c):mesosHTML(c);
-  return `<div class="hero"><div><h1>${esc(c.nombre)}</h1><p>${z?`Mesociclo actual: ${esc(z.nombre)} · semana ${z.semanaActual} de ${z.semanas}`:'Todavía no hay mesociclos'}</p>
+  const sub=['mesociclos','parametros'].includes(S.view.sub)?S.view.sub:'resumen',z=act(c),n=(c.mesociclos||[]).length;
+  const subs=[['resumen','Resumen'],['mesociclos','Mesociclos'+(n?' ('+n+')':'')],['parametros','Parámetros']];
+  const body=sub==='resumen'?resumenHTML(c):sub==='parametros'?paramsHTML(c):mesosHTML(c);
+  return `<div class="hero"><div><h1>${esc(c.nombre)}</h1>
     <div class="chips">${z?z.prios.map(m=>`<span class="chip p">${esc(m)}</span>`).join(''):''}${c.ejemplo?'<span class="chip warn">Cliente de ejemplo</span>':''}</div></div>
     <div class="seg" role="tablist">${subs.map(([k,l])=>`<button role="tab" aria-selected="${sub===k}" data-act="sub" data-sub="${k}">${l}</button>`).join('')}</div></div>${body}`;
+}
+
+/* --- Parámetros: peso corporal, perímetros y marcas --- */
+const PCOLS0=[['peso','Peso corporal','kg'],['pecho','Pecho','cm'],['cintura','Cintura','cm'],['cadera','Cadera','cm'],['brazo','Brazo','cm'],['muslo','Muslo','cm'],['gemelo','Gemelo','cm']];
+function ensureP(c){
+  if(!c.pcols)c.pcols=PCOLS0.map(([id,n,u])=>({id,n,u}));
+  if(!c.pm)c.pm=[];if(!c.marcas)c.marcas=[];
+  if((c.medidas||[]).length&&!c._pmig){
+    c.medidas.forEach(r=>{const v={};['peso','cintura','cadera','pecho','brazo','muslo'].forEach(k=>{if(r[k]!==''&&r[k]!=null)v[k]=r[k]});c.pm.push({id:'p'+rid(),f:'',v,nota:r.sem?'Semana '+r.sem:''})});
+    c.medidas=[];c._pmig=true;
+  }
+  return c;
+}
+const todayISO=()=>new Date().toISOString().slice(0,10);
+function pDelta(c){
+  const rows=c.pm.filter(r=>r.f).slice().sort((a,b)=>a.f.localeCompare(b.f));
+  if(rows.length<2)return '<span class="hint">El cambio aparece cuando hay al menos dos mediciones con fecha.</span>';
+  const out=c.pcols.map(k=>{const v=rows.map(r=>r.v[k.id]).filter(x=>x!==''&&x!=null&&!isNaN(+x));if(v.length<2)return '';const d=Math.round((v[v.length-1]-v[0])*10)/10;return `<span class="chip">${esc(k.n)} ${d>0?'+':''}${String(d).replace('.',',')} ${esc(k.u)}</span>`}).join('');
+  return out||'<span class="hint">Rellena el mismo parámetro en dos fechas para ver el cambio.</span>';
+}
+function paramsHTML(c){
+  ensureP(c);
+  const rows=c.pm.slice().reverse().map(r=>`<tr><td><input type="date" data-pm="${r.id}" data-pf="f" value="${esc(r.f)}"></td>${c.pcols.map(k=>`<td><input type="number" step="0.1" inputmode="decimal" data-pm="${r.id}" data-pf="${k.id}" value="${esc(r.v[k.id]==null?'':r.v[k.id])}"></td>`).join('')}<td><input type="text" data-pm="${r.id}" data-pf="nota" value="${esc(r.nota||'')}" placeholder="Nota"></td><td><button class="btn link danger" data-act="delpm" data-id="${r.id}" aria-label="Quitar medición">Quitar</button></td></tr>`).join('');
+  const head=`<th>Fecha</th>${c.pcols.map(k=>`<th>${esc(k.n)}<div class="hint" style="font-weight:400">${esc(k.u)} <button class="xm" data-act="delpcol" data-id="${k.id}" title="Quitar este parámetro" aria-label="Quitar ${esc(k.n)}">×</button></div></th>`).join('')}<th>Nota</th><th></th>`;
+  const mk=c.marcas.slice().reverse().map(r=>`<tr><td><input type="date" data-mk="${r.id}" data-mf="f" value="${esc(r.f)}"></td><td><input type="text" data-mk="${r.id}" data-mf="n" value="${esc(r.n)}" placeholder="Ejercicio" style="min-width:200px"></td><td><input type="number" step="0.5" inputmode="decimal" data-mk="${r.id}" data-mf="p" value="${esc(r.p)}"></td><td><input type="number" inputmode="numeric" data-mk="${r.id}" data-mf="r" value="${esc(r.r)}"></td><td><button class="btn link danger" data-act="delmk" data-id="${r.id}" aria-label="Quitar marca">Quitar</button></td></tr>`).join('');
+  return `<div class="card"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><h2>Peso corporal y perímetros</h2><p class="sub" style="margin:0">Una fila por medición. Añade o quita los parámetros que quieras.</p></div><button class="btn pri sm" data-act="addpm">+ Nueva medición</button></div>
+   ${c.pm.length?`<div class="tw sec"><table class="t pt"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div><div class="chips" id="pdelta" style="margin-top:12px">${pDelta(c)}</div>`:'<p class="hint sec">Todavía no hay mediciones. Pulsa «Nueva medición» para apuntar la primera.</p>'}
+   <div class="row sec" style="gap:8px;flex-wrap:wrap"><input type="text" id="np-n" placeholder="Nuevo parámetro (ej. Hombros)" style="max-width:260px"><input type="text" id="np-u" placeholder="cm" style="max-width:80px"><button class="btn sm" data-act="addpcol">+ Parámetro</button></div></div>
+   <div class="card sec"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><h2>Marcas</h2><p class="sub" style="margin:0">Récords personales: ejercicio, peso y repeticiones.</p></div><button class="btn pri sm" data-act="addmk">+ Nueva marca</button></div>
+   ${c.marcas.length?`<div class="tw sec"><table class="t pt"><thead><tr><th>Fecha</th><th>Ejercicio</th><th>Peso (kg)</th><th>Reps</th><th></th></tr></thead><tbody>${mk}</tbody></table></div>`:'<p class="hint sec">Todavía no hay marcas.</p>'}</div>`;
 }
 
 /* --- Resumen (portada) --- */
@@ -1008,9 +1038,7 @@ function segHTML(c){
   return `<div class="card"><h2>Carga total por semana</h2><p class="sub">Tonelaje semanal (peso × repeticiones) calculado desde la hoja. Gris: descarga. Naranja: semana actual.</p>
    ${any?`<div class="tw"><svg class="ch" viewBox="0 0 ${svgW} ${H}" width="${svgW}" height="${H}" role="img" aria-label="Tonelaje semanal"><line class="ax" x1="${pad}" x2="${svgW-6}" y1="${H-20}" y2="${H-20}"></line><text x="0" y="14">${mx.toLocaleString('es-ES')}</text>${bars}</svg></div>`:'<p class="hint">Aún no hay cargas registradas. Cuando el cliente anote pesos y repeticiones, aparecerán aquí.</p>'}</div>
    <div class="grid g2 sec"><div class="card"><h2>Revisión cada 4 semanas</h2><p class="sub">Comparación de cargas entre revisiones.</p>${cpRows?`<div class="tw"><table class="t"><thead><tr><th class="l">Revisión</th><th>Tonelaje</th><th>Cambio</th></tr></thead><tbody>${cpRows}</tbody></table></div>`:'<p class="hint">El mesociclo es más corto que 4 semanas.</p>'}</div>
-   <div class="card"><h2>Notas</h2><p class="sub">Para ti. El cliente no las ve.</p><textarea data-bind="notas" style="min-height:130px">${esc(cl.notas||'')}</textarea></div></div>
-   <div class="card sec"><div class="row" style="justify-content:space-between"><div><h2>Perímetros y peso</h2><p class="sub" style="margin:0">Medidas en las revisiones. Centímetros y kilos.</p></div><button class="btn sm" data-act="addmed">+ Añadir medida</button></div>
-   ${cl.medidas.length?`<div class="tw sec"><table class="t"><thead><tr><th>Semana</th><th>Peso</th><th>Cintura</th><th>Cadera</th><th>Pecho</th><th>Brazo</th><th>Muslo</th><th></th></tr></thead><tbody>${med}</tbody></table></div><div class="chips" style="margin-top:10px">${delta}</div>`:'<p class="hint sec">Todavía no hay medidas.</p>'}</div>`;
+   <div class="card"><h2>Notas</h2><p class="sub">Para ti. El cliente no las ve.</p><textarea data-bind="notas" style="min-height:130px">${esc(cl.notas||'')}</textarea></div></div>`;
 }
 
 /* --- modal nuevo cliente --- */
@@ -1311,6 +1339,12 @@ document.addEventListener('click',e=>{
   if(b){const a=b.dataset.act,c=cur(),z=zt();
     switch(a){
       case'tab':open(b.dataset.id,'resumen');break;
+      case'addpm':ensureP(c);c.pm.push({id:'p'+rid(),f:todayISO(),v:{},nota:''});queueSave('c',c.id);render();break;
+      case'delpm':ensureP(c);c.pm=c.pm.filter(r=>r.id!==b.dataset.id);queueSave('c',c.id);render();break;
+      case'addpcol':{ensureP(c);const n=($('#np-n').value||'').trim(),u=($('#np-u').value||'').trim()||'cm';if(!n){toast('Escribe el nombre del parámetro');break}c.pcols.push({id:'k'+rid(),n:n.slice(0,30),u:u.slice(0,8)});queueSave('c',c.id);render();break}
+      case'delpcol':ensureP(c);c.pcols=c.pcols.filter(k=>k.id!==b.dataset.id);queueSave('c',c.id);render();break;
+      case'addmk':ensureP(c);c.marcas.push({id:'k'+rid(),f:todayISO(),n:'',p:'',r:''});queueSave('c',c.id);render();break;
+      case'delmk':ensureP(c);c.marcas=c.marcas.filter(r=>r.id!==b.dataset.id);queueSave('c',c.id);render();break;
       case'sub':S.view.sub=b.dataset.sub;S.view.mz=null;S.creating=false;S.confirmDel=null;saveLocal();render();break;
       case'msub':S.view.msub=b.dataset.sub;S.sel=null;saveLocal();render();break;
       case'newclient':S.modal={};render();setTimeout(()=>{const i=$('#nm-nombre');if(i)i.focus()},50);break;
@@ -1401,6 +1435,8 @@ document.addEventListener('change',e=>{
   if(t.id==='fs'){S.flt.s=t.value;S.sel=null;render();return}
   if(!c)return;
   if(t.dataset.nf){S.nf[t.dataset.nf]=t.value;return}
+  if(t.dataset.pm){ensureP(c);const r=c.pm.find(x=>x.id===t.dataset.pm),f=t.dataset.pf;if(r){if(f==='f'||f==='nota')r[f]=t.value;else{if(t.value==='')delete r.v[f];else r.v[f]=+t.value}queueSave('c',c.id);const d=$('#pdelta');if(d)d.innerHTML=pDelta(c)}return}
+  if(t.dataset.mk){ensureP(c);const r=c.marcas.find(x=>x.id===t.dataset.mk);if(r){r[t.dataset.mf]=t.value;queueSave('c',c.id)}return}
   if(t.dataset.bind){const k=t.dataset.bind;c[k]=t.dataset.type==='num'?+t.value:t.value;queueSave('c',c.id);if(t.dataset.render)render();return}
   if(!z)return;
   if(t.dataset.bindz){
