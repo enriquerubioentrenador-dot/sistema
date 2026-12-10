@@ -597,7 +597,7 @@ function panelHTML(){
     const p=z?weekProgress(z,z.semanaActual):{done:0,tot:0},pct=p.tot?Math.round(p.done/p.tot*100):0,wp=z?Math.round(z.semanaActual/z.semanas*100):0;
     return `<button class="cc" data-act="tab" data-id="${c.id}"><div class="row" style="justify-content:space-between"><h3>${esc(c.nombre)}</h3>${c.ejemplo?'<span class="chip warn">Ejemplo</span>':''}</div>
       <div class="chips">${z&&z.prios.length?z.prios.map(m=>`<span class="chip p">${esc(m)}</span>`).join(''):''}</div>
-      ${z?`<div class="mzd">${mzRange(z)?'<span>Inicio y fin</span><b>'+mzRange(z)+'</b>':'<span>Sin fecha de inicio</span><b></b>'}</div>`:''}</button>`}).join('');
+      ${z?`<div class="mzd"><span>Semana</span><b>${z.semanaActual}/${z.semanas}</b></div><div class="mzd">${mzRange(z)?'<span>Inicio y fin</span><b>'+mzRange(z)+'</b>':'<span>Sin fecha de inicio</span><b></b>'}</div>`:''}</button>`}).join('');
   return `<div class="hero"><div><h1>Clientes</h1><p>${S.clients.length} ${S.clients.length===1?'cliente activo':'clientes activos'}</p></div></div><div class="grid g3">${cards}<button class="cc newcard" data-act="newclient">+ Nuevo cliente</button></div>${panelAct()}`;
 }
 function clientHTML(c){
