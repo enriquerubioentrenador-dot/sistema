@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Mi entrenamiento</title>
+<script src="firebase-config.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+</head>
+<body>
+<div id="app"><p style="font:16px -apple-system,sans-serif;text-align:center;margin-top:40vh;color:#6e6e73">Cargando…</p></div>
+<script>
+function clientApp(D,API){
+  const $=s=>document.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const LS='rs-'+D.mid;let MY={};
+  try{MY=JSON.parse(localStorage.getItem(LS)||'{}')||{}}catch(e){}
+  const EN=D.en||{};Object.keys(MY).forEach(k=>{EN[k]=Object.assign(EN[k]||{},MY[k])});
+  let w=D.cur,si=0,msg='',DONE={};
+  try{DONE=JSON.parse(localStorage.getItem(LS+'-done')||'{}')||{}}catch(e){}
+  const save=()=>{try{localStorage.setItem(LS,JSON.stringify(MY))}catch(e){}};
+  async function finish(){
+    const s=D.ses[si],en={};let n=0;
+    s.ej.forEach(e=>{const k=w+'_'+s.id+'_'+e.id;if(MY[k]){en[k]=MY[k];n+=Object.keys(MY[k]).length}});
+    if(!n){msg='Apunta algún peso o repeticiones antes de terminar.';draw();return}
+    msg='Enviando…';draw();
+    try{await API.finish({sid:s.id,sname:s.nombre,week:w,en,n});DONE[w+'_'+s.id]=1;try{localStorage.setItem(LS+'-done',JSON.stringify(DONE))}catch(e){}msg='¡Listo! Tu entrenador ya puede ver este entrenamiento.'}
+    catch(e){msg='No se pudo enviar. Revisa la conexión y vuelve a intentarlo. Tus datos siguen guardados.'}
+    draw();
+  }
+  const val=(k,c)=>((EN[k]||{})[c])||'';
+  function summary(){
+    const L=[];
+    D.ses.forEach(s=>{const part=[];s.ej.forEach(e=>{const k=w+'_'+s.id+'_'+e.id,r=[];for(let i=1;i<=e.n;i++){const p=val(k,'p'+i),q=val(k,'r'+i);if(p!==''||q!=='')r.push((p||'?')+' kg x '+(q||'?'))}if(r.length)part.push(e.nombre+': '+r.join(', '))});if(part.length)L.push(s.nombre+'\n'+part.join('\n'))});
+    return L.join('\n\n')||'(sin datos esta semana)';
+  }
+  function code(){return 'RS1.'+btoa(unescape(encodeURIComponent(JSON.stringify({id:D.id,en:MY}))))}
+  function send(){
+    const txt='Hola Enrique, te paso mis datos de la semana '+w+':\n\n'+summary()+'\n\nCódigo para tu app:\n'+code();
+    if(navigator.share){navigator.share({text:txt}).catch(()=>{});return}
+    try{navigator.clipboard.writeText(txt)}catch(e){}
+    window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');msg='Mensaje preparado. Si no se abre WhatsApp, ya está copiado: pégalo en el chat.';draw();
+  }
+  function draw(){
+    const s=D.ses[si],d=D.est[w-1]==='D';
+    const wk=D.est.map((e,i)=>`<button class="${i+1===w?'on':''} ${e==='D'?'d':''}" data-w="${i+1}">${i+1}<small>${e==='D'?'Desc.':'Sem.'}</small></button>`).join('');
+    const tabs=D.ses.map((x,i)=>`<button class="${i===si?'on':''}" data-s="${i}">${esc(x.nombre)}</button>`).join('');
+    const cards=(s?s.ej:[]).map(e=>{
+      const k=w+'_'+s.id+'_'+e.id,pk=(w-1)+'_'+s.id+'_'+e.id,rg=e.reps,prev=[];
+      for(let i=1;i<=e.n;i++){const p=val(pk,'p'+i),q=val(pk,'r'+i);if(p!==''&&q!=='')prev.push(p+' kg x '+q)}
+      let rows='<div class="sets"><b>Serie</b><b>Peso (kg)</b><b>Reps</b>';
+      let all=e.n>0;for(let i=1;i<=e.n;i++){const q=val(k,'r'+i);if(!(q!==''&&+q>=rg.sube))all=false;rows+=`<span>${i}</span><input inputmode="decimal" data-k="${k}" data-c="p${i}" value="${esc(val(k,'p'+i))}" aria-label="Peso serie ${i}"><input inputmode="numeric" data-k="${k}" data-c="r${i}" value="${esc(val(k,'r'+i))}" aria-label="Repeticiones serie ${i}">`}
+      return `<div class="card"><div class="top"><h3>${esc(e.nombre)}</h3>${all?'<i>Sube peso</i>':''}</div><p>${e.n} series · ${rg.min}-${rg.max} reps · RIR ${esc(rg.rir)} · sube de peso al llegar a ${rg.sube} reps</p>${rows}</div>${prev.length?`<p class="prev">Semana anterior: ${esc(prev.join(' · '))}</p>`:''}`;
+    }).join('')||'<div class="card"><p>No hay ejercicios en esta sesión.</p></div>';
+    $('#app').innerHTML=`<div class="wrap"><p class="hi">Hola, ${esc(String(D.n).split(' ')[0])}</p><h1>Semana ${w}${d?' · descarga':''}</h1><p class="sub">${esc(D.mz)}${D.obj?' · '+esc(D.obj):''}</p><div class="weeks">${wk}</div><div class="tabs">${tabs}</div>${cards}${API?`<button class="send" id="fin">${DONE[w+'_'+(s?s.id:'')]?'Enviado ✓ · Enviar de nuevo':'Terminar entrenamiento'}</button>`:'<button class="send" id="send">Enviar a mi entrenador</button>'}<p class="note">${esc(msg)||(API?'Tus datos se guardan en este dispositivo. Al terminar, tu entrenador los ve al momento.':'Tus datos se guardan en este dispositivo. Al enviar, tu entrenador los recibe por mensaje.')}</p></div>`;
+  }
+  document.addEventListener('click',e=>{
+    const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.w){w=+b.dataset.w;draw()}else if(b.dataset.s){si=+b.dataset.s;draw()}else if(b.id==='send')send();else if(b.id==='fin')finish();
+  });
+  document.addEventListener('change',e=>{
+    const t=e.target;if(!t.dataset||!t.dataset.k)return;
+    const v=String(t.value).trim().replace(/^(-?\d+),(\d+)$/,'$1.$2');
+    (MY[t.dataset.k]=MY[t.dataset.k]||{})[t.dataset.c]=v;(EN[t.dataset.k]=EN[t.dataset.k]||{})[t.dataset.c]=v;save();draw();
+  });
+  draw();
+}
+const CLIENT_CSS=':root{color-scheme:light dark;--bg:#f5f5f7;--card:#fff;--ink:#1d1d1f;--ink2:#6e6e73;--fill:rgba(0,0,0,.06);--a:#0071e3;--ok:#1d8a3e;--oks:#e8f6ec}@media(prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--ink:#f5f5f7;--ink2:#a1a1a6;--fill:rgba(255,255,255,.1);--a:#2997ff;--ok:#30d158;--oks:#10261a}}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}.wrap{max-width:480px;margin:0 auto;padding:22px 16px 48px}.hi{margin:0;color:var(--ink2)}h1{font-size:34px;letter-spacing:-.03em;margin:2px 0 4px}.sub{margin:0 0 16px;color:var(--ink2);font-size:14px}.weeks{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}.weeks button{flex:0 0 auto;width:46px;height:46px;border:0;border-radius:13px;background:var(--card);color:var(--ink);font-size:15px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}.weeks button small{font-size:9.5px;font-weight:400;color:var(--ink2)}.weeks button.d{background:var(--fill)}.weeks button.on{background:var(--a);color:#fff}.weeks button.on small{color:#fff;opacity:.8}.tabs{display:flex;gap:2px;background:var(--fill);border-radius:11px;padding:3px;margin:12px 0;overflow-x:auto}.tabs button{flex:1 0 auto;border:0;background:none;color:var(--ink2);padding:8px 12px;border-radius:9px;font-size:14px;white-space:nowrap}.tabs button.on{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.15)}.card{background:var(--card);border-radius:20px;padding:16px;margin-top:12px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.05)}.top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.card h3{margin:0;font-size:17px;letter-spacing:-.02em}.card p{margin:4px 0 12px;color:var(--ink2);font-size:13px}.top i{font-style:normal;background:var(--oks);color:var(--ok);font-size:12px;font-weight:600;padding:3px 10px;border-radius:99px;white-space:nowrap}.sets{display:grid;grid-template-columns:44px 1fr 1fr;gap:6px;align-items:center}.sets b{font-size:11.5px;font-weight:500;color:var(--ink2);text-align:center}.sets span{text-align:center;color:var(--ink2);font-size:14px}.sets input{width:100%;height:42px;border:0;border-radius:11px;background:var(--fill);color:var(--ink);text-align:center;font-size:17px;font-variant-numeric:tabular-nums}.sets input:focus{outline:2px solid var(--a);background:var(--card)}.prev{margin:6px 6px 0;color:var(--ink2);font-size:12.5px}.send{width:100%;margin-top:22px;border:0;border-radius:14px;background:var(--a);color:#fff;font-size:17px;font-weight:600;padding:15px}.note{text-align:center;color:var(--ink2);font-size:12.5px;margin-top:10px}';
+
+(async()=>{
+  const app=document.getElementById('app');
+  const st=document.createElement('style');st.textContent=CLIENT_CSS;document.head.appendChild(st);
+  const msg=t=>{app.innerHTML='<div class="wrap"><h1 style="font-size:24px">'+t+'</h1></div>'};
+  const token=new URLSearchParams(location.search).get('t');
+  if(!token){msg('Enlace no válido');return}
+  if(!window.FIREBASE_CONFIG||!window.firebase||/PEGA/.test(FIREBASE_CONFIG.apiKey)){msg('Falta configurar la aplicación');return}
+  try{
+    firebase.initializeApp(FIREBASE_CONFIG);
+    const db=firebase.firestore();
+    const snap=await db.doc('plans/'+token).get();
+    if(!snap.exists){msg('Este enlace ya no es válido. Pídele uno nuevo a tu entrenador.');return}
+    const D=snap.data();
+    clientApp(D,{finish:p=>db.collection('logs').add({token:token,sid:p.sid,sname:String(p.sname).slice(0,60),week:p.week,en:p.en,n:p.n,at:firebase.firestore.FieldValue.serverTimestamp()})});
+  }catch(e){msg('No se pudo cargar. Revisa la conexión e inténtalo de nuevo.')}
+})();
+</script>
+</body>
+</html>
