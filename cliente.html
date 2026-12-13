@@ -37,6 +37,15 @@ function clientApp(D,API){
     try{const f=document.fonts&&document.fonts.load('40px "Bebas Neue"');if(f){Promise.race([f,new Promise(r=>setTimeout(r,900))]).then(go,go)}else go()}catch(e){go()}
   }
   const save=()=>{try{localStorage.setItem(LS,JSON.stringify(MY))}catch(e){}};
+  let LQ={},LT=null;
+  const liveFlush=()=>{
+    clearTimeout(LT);const ks=Object.keys(LQ);if(!ks.length||!(API&&API.live))return;
+    const en=LQ;LQ={};let n=0;ks.forEach(k=>n+=Object.keys(en[k]).length);
+    const back=()=>{ks.forEach(k=>{LQ[k]=Object.assign({},en[k],LQ[k]||{})})};
+    try{Promise.resolve(API.live({sid:'live',sname:'__live',week:w,en,n})).catch(()=>{back();LT=setTimeout(liveFlush,8000)})}catch(e){back()}
+  };
+  const liveAdd=(k,c,v)=>{if(!(API&&API.live))return;(LQ[k]=LQ[k]||{})[c]=v;clearTimeout(LT);LT=setTimeout(liveFlush,1200)};
+  try{document.addEventListener('visibilitychange',()=>{if(document.hidden)liveFlush()});window.addEventListener('pagehide',liveFlush)}catch(e){}
   async function finish(){
     const s=D.ses[si],en={};let n=0;
     s.ej.forEach(e=>{const k=w+'_'+s.id+'_'+e.id;if(MY[k]){en[k]=MY[k];n+=Object.keys(MY[k]).length}});
@@ -85,7 +94,7 @@ function clientApp(D,API){
   document.addEventListener('change',e=>{
     const t=e.target;if(!t.dataset||!t.dataset.k)return;
     const v=String(t.value).trim().replace(/^(-?\d+),(\d+)$/,'$1.$2');
-    (MY[t.dataset.k]=MY[t.dataset.k]||{})[t.dataset.c]=v;(EN[t.dataset.k]=EN[t.dataset.k]||{})[t.dataset.c]=v;save();draw();
+    (MY[t.dataset.k]=MY[t.dataset.k]||{})[t.dataset.c]=v;(EN[t.dataset.k]=EN[t.dataset.k]||{})[t.dataset.c]=v;save();liveAdd(t.dataset.k,t.dataset.c,v);draw();
   });
   draw();splash();
 }
@@ -104,7 +113,8 @@ const CLIENT_CSS='@import url(https://fonts.googleapis.com/css2?family=Bebas+Neu
     const snap=await db.doc('plans/'+token).get();
     if(!snap.exists){msg('Este enlace ya no es válido. Pídele uno nuevo a tu entrenador.');return}
     const D=snap.data();
-    clientApp(D,{finish:p=>db.collection('logs').add({token:token,sid:p.sid,sname:String(p.sname).slice(0,60),week:p.week,en:p.en,n:p.n,at:firebase.firestore.FieldValue.serverTimestamp()})});
+    const wr=p=>db.collection('logs').add({token:token,sid:p.sid,sname:String(p.sname).slice(0,60),week:p.week,en:p.en,n:p.n,at:firebase.firestore.FieldValue.serverTimestamp()});
+    clientApp(D,{finish:wr,live:wr});
   }catch(e){msg('No se pudo cargar. Revisa la conexión e inténtalo de nuevo.')}
 })();
 </script>
