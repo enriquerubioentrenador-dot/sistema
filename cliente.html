@@ -42,9 +42,11 @@ function clientApp(D,API){
     clearTimeout(LT);const ks=Object.keys(LQ);if(!ks.length||!(API&&API.live))return;
     const en=LQ;LQ={};let n=0;ks.forEach(k=>n+=Object.keys(en[k]).length);
     const back=()=>{ks.forEach(k=>{LQ[k]=Object.assign({},en[k],LQ[k]||{})})};
-    try{Promise.resolve(API.live({sid:'live',sname:'__live',week:w,en,n})).catch(()=>{back();LT=setTimeout(liveFlush,8000)})}catch(e){back()}
+    st('Enviando…');
+    try{Promise.resolve(API.live({sid:'live',sname:'__live',week:w,en,n})).then(()=>st('En directo ✓ '+new Date().toLocaleTimeString('es-ES')),e=>{back();st('Sin enviar: '+((e&&(e.code||e.message))||'error'));LT=setTimeout(liveFlush,8000)})}catch(e){back();st('Sin enviar: '+(e&&e.message))}
   };
-  const liveAdd=(k,c,v)=>{if(!(API&&API.live))return;(LQ[k]=LQ[k]||{})[c]=v;clearTimeout(LT);LT=setTimeout(liveFlush,1200)};
+  const st=t=>{try{let el=document.getElementById('lvst');if(!el){el=document.createElement('div');el.id='lvst';el.style.cssText='position:fixed;left:50%;bottom:8px;transform:translateX(-50%);z-index:50;font:600 11px system-ui,sans-serif;padding:5px 10px;border-radius:99px;background:rgba(0,0,0,.72);color:#fff;pointer-events:none;max-width:92vw;text-align:center';document.body.appendChild(el)}el.textContent=t}catch(e){}};
+  const liveAdd=(k,c,v)=>{if(!(API&&API.live))return;(LQ[k]=LQ[k]||{})[c]=v;st('Anotando…');clearTimeout(LT);LT=setTimeout(liveFlush,1200)};
   try{document.addEventListener('visibilitychange',()=>{if(document.hidden)liveFlush()});window.addEventListener('pagehide',liveFlush)}catch(e){}
   async function finish(){
     const s=D.ses[si],en={};let n=0;
