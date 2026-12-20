@@ -16,18 +16,18 @@
 :root{
   /* Dirección: lienzo gris Apple, tarjetas blancas, barra translúcida, tipografía SF con Inter de respaldo. El azul del sistema solo marca prioritarios y selección. */
   --bg:#f5f5f7;--surface:#ffffff;--ink:#1d1d1f;--ink2:#6e6e73;--ink3:#86868b;--line:#d2d2d7;--line2:#ececf0;
-  --acc:#0071e3;--acc-soft:#e8f2ff;--link:#0071e3;--ok:#248a3d;--ok-soft:#e8f6ec;--bad:#d70015;--bad-soft:#fdecee;--warn:#c93400;--warn-soft:#fff4e0;
+  --acc:#0071e3;--acc-soft:#e8f2ff;--link:#0071e3;--ok:#248a3d;--ok-soft:#e8f6ec;--bad:#d70015;--bad-soft:#fcd3d8;--warn:#c93400;--warn-soft:#fff4e0;
   --fill:rgba(0,0,0,.05);--nav:rgba(251,251,253,.82);--shadow:0 1px 2px rgba(0,0,0,.04),0 10px 30px rgba(0,0,0,.06);
   --font:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Inter","Helvetica Neue",Arial,sans-serif;
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --bg:#000;--surface:#1c1c1e;--ink:#f5f5f7;--ink2:#a1a1a6;--ink3:#86868b;--line:#3a3a3c;--line2:#2c2c2e;
-  --acc:#2997ff;--acc-soft:#0e2236;--link:#2997ff;--ok:#30d158;--ok-soft:#10261a;--bad:#ff453a;--bad-soft:#2c1214;--warn:#ffb340;--warn-soft:#2a2008;
+  --acc:#2997ff;--acc-soft:#0e2236;--link:#2997ff;--ok:#30d158;--ok-soft:#10261a;--bad:#ff453a;--bad-soft:#4a1a1f;--warn:#ffb340;--warn-soft:#2a2008;
   --fill:rgba(255,255,255,.08);--nav:rgba(22,22,23,.82);--shadow:none;color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#000;--surface:#1c1c1e;--ink:#f5f5f7;--ink2:#a1a1a6;--ink3:#86868b;--line:#3a3a3c;--line2:#2c2c2e;
-  --acc:#2997ff;--acc-soft:#0e2236;--link:#2997ff;--ok:#30d158;--ok-soft:#10261a;--bad:#ff453a;--bad-soft:#2c1214;--warn:#ffb340;--warn-soft:#2a2008;
+  --acc:#2997ff;--acc-soft:#0e2236;--link:#2997ff;--ok:#30d158;--ok-soft:#10261a;--bad:#ff453a;--bad-soft:#4a1a1f;--warn:#ffb340;--warn-soft:#2a2008;
   --fill:rgba(255,255,255,.08);--nav:rgba(22,22,23,.82);--shadow:none;color-scheme:dark}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 *{box-sizing:border-box}
@@ -879,7 +879,7 @@ function xCard(z,s,e,i,mx,en){
   const p=z.prios.includes(e.musculo),n=Math.min(e.n,10),W=z.semanas,sube=e.reps.sube;
   const rg=k=>Array.from({length:mx},(_,j)=>k(j+1)).join('');
   const tw=z.semanaActual;
-  const cp=`<button class="xs-cp" data-cp="${s.id}_${e.id}" title="Copia los últimos pesos escritos de este ejercicio a la fila de justo debajo">Copiar pesos a la fila de abajo</button>`;
+  const cp=`<button class="xs-cp" data-cp="${s.id}_${e.id}" title="Copia a la fila de abajo los últimos pesos de este ejercicio cuyas reps estaban dentro de rango">Copiar pesos a la fila de abajo</button>`;
   let h=`<table class="xs-card"><thead><tr><th colspan="${2+mx*2}" class="xs-xh ${p?'p':''}">${cp}${String(i+1).padStart(2,'0')} ${esc(e.nombre||'Ejercicio sin nombre')}</th></tr>
    <tr><th rowspan="2" class="xs-h0"></th><th rowspan="2" class="xs-h0">RIR</th>${rg(k=>`<th colspan="2" class="xs-sh">Serie ${k}</th>`)}</tr>
    <tr>${rg(()=>'<th class="xs-pw">Peso</th><th class="xs-pw">Reps</th>')}</tr></thead><tbody>`;
@@ -904,7 +904,7 @@ function mesoSheetHTML(z){
     const mx=Math.min(10,Math.max(1,...s.ej.map(e=>e.n)));
     return `<div class="hs-s"><div class="xs-ban">${esc(s.nombre)}</div><div class="xs-fil"></div>${s.ej.map((e,i)=>xCard(z,s,e,i,mx,en)).join('')||'<p class="xs-sub">Sin ejercicios.</p>'}</div>`;
   }).join('');
-  return `<div class="xs xs-wide"><div class="xs-logo">${esc(cur().nombre)}</div><div class="xs-sub">${esc(z.nombre)} · ${z.prios.length?esc(z.prios.join(', ')):'Sin prioritarios'} · ${z.semanas} semanas</div><div class="hs" style="margin-top:14px">${cols}</div></div>`;
+  return `<div class="xs xs-wide"><div style="display:flex;justify-content:flex-end;margin-bottom:10px"><button class="btn sm" data-cpall="1" title="Para cada ejercicio, copia a la fila de abajo los últimos pesos cuyas reps estén dentro de rango">Copiar pesos de todos los ejercicios</button></div><div class="xs-logo">${esc(cur().nombre)}</div><div class="xs-sub">${esc(z.nombre)} · ${z.prios.length?esc(z.prios.join(', ')):'Sin prioritarios'} · ${z.semanas} semanas</div><div class="hs" style="margin-top:14px">${cols}</div></div>`;
 }
 
 /* --- Tabla de datos (hoja con fórmulas) --- */
@@ -1437,19 +1437,37 @@ window.addEventListener('resize',()=>{if(ac)acDraw();hideMenu()});
 window.addEventListener('scroll',()=>{if(ac)acDraw()},true);
 
 /* hoja: copiar los pesos de la sesión anterior (un ejercicio cada vez) */
-document.addEventListener('click',ev=>{
-  const b=ev.target.closest&&ev.target.closest('[data-cp]');if(!b)return;
-  const z=zt();if(!z)return;
-  const rest=b.dataset.cp,en=S.entries[eid(z)]||{},N=z.estructura.length,m=model(z);
+/* copia los pesos de la última fila con datos a la de abajo, solo series con reps dentro de rango */
+function copyPesos(z,s,e){
+  const rest=s.id+'_'+e.id,en=S.entries[eid(z)]||{},N=z.estructura.length,m=model(z),rg=e.reps||REGLAS0[e.tipo||'multi'];
   const has=r=>{for(let k=1;k<=10;k++){const v=(r||{})['p'+k];if(v!==undefined&&v!=='')return true}return false};
   let from=0;for(let w=N;w>=1;w--){if(z.estructura[w-1]!=='D'&&has(en[w+'_'+rest])){from=w;break}}
-  if(!from){toast('Este ejercicio aún no tiene pesos escritos');return}
+  if(!from)return{err:'sin pesos'};
   let to=from+1;while(to<=N&&z.estructura[to-1]==='D')to++;
-  if(to>N){toast('No hay fila de abajo');return}
-  const src=en[from+'_'+rest],key=to+'_'+rest,dst=en[key]||{};let n=0;
-  for(let k=1;k<=10;k++){const v=src['p'+k];if(v!==undefined&&v!==''&&(dst['p'+k]===undefined||dst['p'+k]==='')){setEntry(z,m,key,'p'+k,v,'');n++}}
-  const y=window.scrollY;render();window.scrollTo(0,y);
-  toast(n?`Pesos copiados de S${from} a S${to}`:`S${to} ya tenía esos pesos`);
+  if(to>N)return{err:'sin fila'};
+  const src=en[from+'_'+rest],key=to+'_'+rest,dst=en[key]||{};let n=0,fuera=0;
+  for(let k=1;k<=Math.min(e.n,10);k++){
+    const v=src['p'+k],r=src['r'+k];if(v===undefined||v==='')continue;
+    if(r===undefined||r===''||isNaN(+r)||+r<rg.min||+r>rg.max){fuera++;continue}
+    if(dst['p'+k]===undefined||dst['p'+k]===''){setEntry(z,m,key,'p'+k,v,'');n++}
+  }
+  return{n,fuera,from,to};
+}
+document.addEventListener('click',ev=>{
+  const t=ev.target.closest&&ev.target.closest('[data-cp],[data-cpall]');if(!t)return;
+  const z=zt();if(!z)return;
+  const y=window.scrollY;
+  if(t.dataset.cpall){
+    let n=0,fuera=0,ej=0;
+    z.sesiones.forEach(s=>s.ej.forEach(e=>{const r=copyPesos(z,s,e);if(r.err)return;ej++;n+=r.n;fuera+=r.fuera}));
+    render();window.scrollTo(0,y);
+    toast(!ej?'Todavía no hay pesos escritos en ningún ejercicio':`Copiados ${n} pesos en ${ej} ejercicios`+(fuera?` · ${fuera} fuera de rango sin copiar`:''));return;
+  }
+  const [sid,eidd]=t.dataset.cp.split('_'),s=z.sesiones.find(x=>x.id===sid),e=s&&s.ej.find(x=>x.id===eidd);if(!e)return;
+  const r=copyPesos(z,s,e);
+  if(r.err){toast(r.err==='sin pesos'?'Este ejercicio aún no tiene pesos escritos':'No hay fila de abajo');return}
+  render();window.scrollTo(0,y);
+  toast(r.n?`Pesos copiados de S${r.from} a S${r.to}`+(r.fuera?` · ${r.fuera} fuera de rango sin copiar`:''):(r.fuera?`Ninguno copiado: ${r.fuera} fuera de rango`:`S${r.to} ya tenía esos pesos`));
 });
 /* hoja: edición de las tarjetas */
 document.addEventListener('change',ev=>{
